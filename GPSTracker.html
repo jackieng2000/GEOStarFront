@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPS Tracker with Web Worker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-start {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-stop {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-clear {
+            background: #7f8c8d;
+            color: white;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .status-message {
+            font-size: 14px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f1f1f1;
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: #fadbd8 !important;
+        }
+        
+        .success {
+            color: #27ae60;
+            background: #d5f5e3 !important;
+        }
+        
+        .data-container {
+            padding: 20px;
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .location-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .data-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .data-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .data-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .log-container {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .timestamp {
+            color: #3498db;
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .location-data {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GPS Tracker with Web Worker</h1>
+            <p class="description">Continuous background location tracking with configurable update interval</p>
+        </header>
+        
+        <div class="controls">
+            <div class="input-group">
+                <label for="interval">Update Interval (seconds)</label>
+                <input type="number" id="interval" min="5" max="3600" value="15">
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-start" id="startBtn">Start Tracking</button>
+                <button class="btn-stop" id="stopBtn" disabled>Stop Tracking</button>
+                <button class="btn-clear" id="clearBtn">Clear Log</button>
+            </div>
+        </div>
+        
+        <div class="status">
+            <div id="statusMessage" class="status-message">Ready to start tracking</div>
+        </div>
+        
+        <div class="data-container">
+            <h2>Current Location Data</h2>
+            <div class="location-data">
+                <div class="data-card">
+                    <div class="data-label">Latitude</div>
+                    <div id="latitude" class="data-value">-</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-label">Longitude</div>
+                    <div id="longitude" class="data-value">-</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-label">Altitude</div>
+                    <div id="altitude" class="data-value">-</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-label">Accuracy</div>
+                    <div id="accuracy" class="data-value">-</div>
+                </div>
+            </div>
+            
+            <h2>Activity Log</h2>
+            <div id="log" class="log-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const intervalInput = document.getElementById('interval');
+        const statusMessage = document.getElementById('statusMessage');
+        const logContainer = document.getElementById('log');
+        const latitudeEl = document.getElementById('latitude');
+        const longitudeEl = document.getElementById('longitude');
+        const altitudeEl = document.getElementById('altitude');
+        const accuracyEl = document.getElementById('accuracy');
+
+        // State variables
+        let isTracking = false;
+        let gpsWorker = null;
+
+        // Configuration for API endpoint (copied from original code)
+        const getApiBaseUrl = () => {
+            return 'https://jackieng.hk/api';
+        };
+
+        // Format timestamp to HH:MM:SS (copied from original code)
+        const formatTimestamp = (date) => {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        };
+
+        // Add message to log
+        const addLogEntry = (message, isError = false) => {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${isError ? 'error' : ''}`;
+            
+            const timestamp = document.createElement('span');
+            timestamp.className = 'timestamp';
+            timestamp.textContent = formatTimestamp(new Date());
+            
+            const text = document.createElement('span');
+            text.textContent = message;
+            
+            logEntry.appendChild(timestamp);
+            logEntry.appendChild(text);
+            logContainer.appendChild(logEntry);
+            
+            // Auto-scroll to bottom
+            logContainer.scrollTop = logContainer.scrollHeight;
+        };
+
+        // Update status message
+        const updateStatus = (message, isError = false) => {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${isError ? 'error' : 'success'}`;
+        };
+
+        // Update location display
+        const updateLocationDisplay = (data) => {
+            if (data.latitude) latitudeEl.textContent = data.latitude.toFixed(6);
+            if (data.longitude) longitudeEl.textContent = data.longitude.toFixed(6);
+            if (data.altitude) altitudeEl.textContent = `${data.altitude.toFixed(2)} meters`;
+            if (data.accuracy) accuracyEl.textContent = `${data.accuracy.toFixed(2)} meters`;
+        };
+
+        // Clear log
+        clearBtn.addEventListener('click', () => {
+            logContainer.innerHTML = '';
+            addLogEntry('Log cleared');
+        });
+
+        // Start tracking
+        startBtn.addEventListener('click', async () => {
+            const interval = parseInt(intervalInput.value) * 1000; // Convert to milliseconds
+            
+            if (interval < 5000) {
+                updateStatus('Interval must be at least 5 seconds', true);
+                return;
+            }
+            
+            try {
+                // Check permissions
+                const permissionStatus = await navigator.permissions.query({ name: 'geolocation' });
+                if (permissionStatus.state === 'denied') {
+                    updateStatus('Location access denied. Enable it in browser settings.', true);
+                    return;
+                }
+                
+                isTracking = true;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                
+                // Create Web Worker
+                if (gpsWorker) {
+                    gpsWorker.terminate();
+                }
+                
+                gpsWorker = new Worker(URL.createObjectURL(new Blob([`(${workerFunction.toString()})()`], { type: 'text/javascript' })));
+                
+                // Setup message handling
+                gpsWorker.onmessage = function(event) {
+                    const { type, data, error } = event.data;
+                    
+                    if (type === 'POSITION') {
+                        updateLocationDisplay(data);
+                        addLogEntry(`Location sent - Lat: ${data.latitude.toFixed(6)}, Lng: ${data.longitude.toFixed(6)}`);
+                        updateStatus(`Last sent ${formatTimestamp(new Date())}`);
+                    } else if (type === 'ERROR') {
+                        updateStatus(error, true);
+                        addLogEntry(error, true);
+                    } else if (type === 'LOG') {
+                        addLogEntry(data);
+                    }
+                };
+                
+                // Start the worker with the interval
+                gpsWorker.postMessage({ 
+                    type: 'START', 
+                    interval: interval 
+                });
+                
+                updateStatus('GPS tracking started');
+                addLogEntry(`Tracking started with ${interval/1000} second interval`);
+            } catch (error) {
+                updateStatus(`Error: ${error.message}`, true);
+                addLogEntry(`Error: ${error.message}`, true);
+            }
+        });
+
+        // Stop tracking
+        stopBtn.addEventListener('click', () => {
+            if (gpsWorker) {
+                gpsWorker.terminate();
+                gpsWorker = null;
+            }
+            
+            isTracking = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            
+            updateStatus('GPS tracking stopped');
+            addLogEntry('Tracking stopped');
+        });
+
+        // Web Worker function
+        function workerFunction() {
+            let intervalId = null;
+            
+            // Send GPS data to backend (copied from original code)
+            const sendGPSData = async (gpsData) => {
+                const apiBaseUrl = 'https://jackieng.hk/api';
+                
+                try {
+                    // In a Web Worker, we can't access localStorage directly
+                    // We'll ask the main thread for the token
+                    self.postMessage({ 
+                        type: 'REQUEST_TOKEN' 
+                    });
+                    
+                    // Wait for the token from the main thread
+                    const handleTokenMessage = (event) => {
+                        if (event.data.type === 'TOKEN') {
+                            const token = event.data.token;
+                            
+                            // Use fetch API to send the data (since we can't use axios in a worker)
+                            fetch(`${apiBaseUrl}/gpslocations/`, {
+                                method: 'POST',
+                                headers: {
+                                    'Authorization': `Bearer ${token}`,
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify(gpsData)
+                            })
+                            .then(response => {
+                                if (response.ok) {
+                                    self.postMessage({ 
+                                        type: 'LOG', 
+                                        data: `Location sent successfully at ${formatTimestamp(new Date())}` 
+                                    });
+                                } else {
+                                    throw new Error('Please login for GPS Position Recording');
+                                }
+                            })
+                            .catch(error => {
+                                self.postMessage({ 
+                                    type: 'ERROR', 
+                                    error: `${error.message}` 
+                                });
+                                // Store data in localStorage via main thread
+                                self.postMessage({
+                                    type: 'STORE_DATA',
+                                    data: gpsData
+                                });
+                            });
+                        }
+                    };
+                    
+                    self.addEventListener('message', handleTokenMessage, { once: true });
+                    
+                } catch (error) {
+                    self.postMessage({ 
+                        type: 'ERROR', 
+                        error: `${error.message}` 
+                    });
+                }
+            };
+            
+            self.onmessage = function(event) {
+                const { type, interval } = event.data;
+                
+                if (type === 'START') {
+                    // Clear any existing interval
+                    if (intervalId) {
+                        clearInterval(intervalId);
+                    }
+                    
+                    // Send initial log message
+                    self.postMessage({ 
+                        type: 'LOG', 
+                        data: `Worker started with ${interval/1000} second interval` 
+                    });
+                    
+                    // Start the interval
+                    intervalId = setInterval(() => {
+                        getLocationWithFallback();
+                    }, interval);
+                    
+                    // Get location immediately
+                    getLocationWithFallback();
+                }
+            };
+            
+            // Function to get location with fallback (copied from original code)
+            const getLocationWithFallback = () => {
+                // First try with high accuracy
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const gpsData = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            altitude: position.coords.altitude || null,
+                            accuracy: position.coords.accuracy || null,
+                        };
+                        
+                        self.postMessage({ 
+                            type: 'POSITION', 
+                            data: gpsData 
+                        });
+                        
+                        sendGPSData(gpsData);
+                    },
+                    (error) => {
+                        // Fallback to low accuracy if high accuracy fails
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                                const gpsData = {
+                                    latitude: position.coords.latitude,
+                                    longitude: position.coords.longitude,
+                                    altitude: position.coords.altitude || null,
+                                    accuracy: position.coords.accuracy || null,
+                                };
+                                
+                                self.postMessage({ 
+                                    type: 'POSITION', 
+                                    data: gpsData 
+                                });
+                                
+                                sendGPSData(gpsData);
+                            },
+                            (error) => {
+                                let errorMessage;
+                                switch (error.code) {
+                                    case error.PERMISSION_DENIED:
+                                        errorMessage = 'GPS error: Location access denied. Enable in settings.';
+                                        break;
+                                    case error.POSITION_UNAVAILABLE:
+                                        errorMessage = 'GPS error: Location unavailable. Check network or signal.';
+                                        break;
+                                    case error.TIMEOUT:
+                                        errorMessage = 'GPS error: Timeout expired. Try moving to an open area.';
+                                        break;
+                                    default:
+                                        errorMessage = `GPS error: ${error.message}`;
+                                }
+                                self.postMessage({ 
+                                    type: 'ERROR', 
+                                    error: errorMessage 
+                                });
+                            },
+                            { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
+                        );
+                    },
+                    { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
+                );
+            };
+        }
+
+        // Listen for token requests from the worker
+        if (gpsWorker) {
+            gpsWorker.addEventListener('message', (event) => {
+                if (event.data.type === 'REQUEST_TOKEN') {
+                    const token = localStorage.getItem('access_token');
+                    gpsWorker.postMessage({
+                        type: 'TOKEN',
+                        token: token
+                    });
+                } else if (event.data.type === 'STORE_DATA') {
+                    localStorage.setItem('gpsData', JSON.stringify(event.data.data));
+                }
+            });
+        }
+    </script>
+</body>
+</html>

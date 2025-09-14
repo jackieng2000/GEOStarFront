@@ -1,0 +1,26 @@
+React Web-site https://jackieng.hk
+
+access the API refer to program for detail https://jackieng.hk/api
+Refer the program for detail calling API
+  
+The program for reference:
+
+App.jsx - one jsx to include login,  get and send GPS info to server:   
+
+Login.jsx - login function only
+
+GPSTracker.jsx
+
+GPSReceive.jsx
+
+Use domain jackieng.hk 
+
+account:  jackieng  password: 1234
+
+account:  admin password: 1234
+
+For backend Django System admin : http://jackieng.hk:8000/admin
+
+
+
+
