@@ -1,0 +1,283 @@
+/* login.css */
+.form-container {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  max-width: 350px;
+  width: auto;
+}
+
+.form-container h2 {
+  margin: 0 0 15px 0;
+  text-align: center;
+  color: #333;
+}
+
+.form-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.form-container input {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.form-container input:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+}
+
+.form-container button {
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+.form-container button[type="submit"] {
+  background-color: #4a90e2;
+  color: white;
+}
+
+.form-container button[type="submit"]:hover {
+  background-color: #357abd;
+}
+
+.form-container button:not([type="submit"]) {
+  background-color: #f8f9fa;
+  color: #333;
+  border: 1px solid #ddd;
+  margin-bottom: 8px;
+}
+
+.form-container button:not([type="submit"]):hover {
+  background-color: #e9ecef;
+}
+
+.form-container button:not([type="submit"]):active {
+  transform: translateY(1px);
+}
+
+.form-container button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.error.message {
+  background-color: #fee;
+  color: #c33;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #fcc;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+/* Phone (mobile) styles */
+@media (max-width: 768px) {
+  .form-container {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    width: calc(100% - 20px);
+    padding: 15px;
+  }
+  
+  .form-container h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  
+  .form-container input,
+  .form-container button {
+    font-size: 14px;
+    padding: 10px;
+  }
+  
+  .error.message {
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+
+/* Pad (tablet) styles */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .form-container {
+    top: 15px;
+    left: 15px;
+    padding: 18px;
+    max-width: 320px;
+  }
+  
+  .form-container h2 {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+  
+  .form-container input,
+  .form-container button {
+    font-size: 15px;
+    padding: 11px;
+  }
+  
+  .error.message {
+    font-size: 15px;
+    padding: 9px;
+  }
+}
+
+/* Desktop styles */
+@media (min-width: 1025px) {
+  .form-container {
+    top: 20px;
+    left: 20px;
+    padding: 20px;
+    max-width: 350px;
+  }
+  
+  .form-container h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
+  }
+  
+  .form-container input,
+  .form-container button {
+    font-size: 16px;
+    padding: 12px;
+  }
+  
+  .error.message {
+    font-size: 16px;
+    padding: 10px;
+  }
+}
+
+/* Additional responsive adjustments for very small phones */
+@media (max-width: 480px) {
+  .form-container {
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    width: calc(100% - 10px);
+    padding: 12px;
+  }
+  
+  .form-container h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  
+  .form-container input,
+  .form-container button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  
+  .error.message {
+    font-size: 13px;
+    padding: 6px;
+  }
+}
+
+/* Hover effects for non-touch devices */
+@media (hover: hover) {
+  .form-container button:not([type="submit"]):hover {
+    background-color: #e9ecef;
+    transform: translateY(-1px);
+  }
+  
+  .form-container button[type="submit"]:hover {
+    background-color: #357abd;
+    transform: translateY(-1px);
+  }
+}
+
+/* Focus accessibility */
+.form-container button:focus {
+  outline: 2px solid #4a90e2;
+  outline-offset: 2px;
+}
+
+.form-container input:focus {
+  outline: 2px solid #4a90e2;
+  outline-offset: -2px;
+}
+
+
+/* Add these styles to your login.css file */
+
+.forgot-password-link {
+  text-align: center;
+  margin: 15px 0;
+}
+
+.forgot-password-link a {
+  color: #666;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.forgot-password-link a:hover {
+  color: #333;
+  text-decoration: underline;
+}
+
+.forgot-password-form {
+  text-align: center;
+}
+
+.forgot-password-form h3 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.forgot-password-form p {
+  margin-bottom: 20px;
+  color: #666;
+  font-size: 14px;
+}
+
+.success-message {
+  color: #28a745;
+  text-align: center;
+}
+
+.success-message h3 {
+  margin-bottom: 10px;
+}
+
+.success-message p {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.back-to-login-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 15px;
+  width: 100%;
+}
+
+.back-to-login-btn:hover {
+  background: #5a6268;
+}

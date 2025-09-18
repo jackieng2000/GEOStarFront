@@ -5,6 +5,8 @@ import Map from './components/Map';
 import Login from './components/Login';
 import Signup from './components/Signup';
 import logo from '/src/assets/geostar.png';
+import PasswordResetConfirm from './components/PasswordResetConfirm';
+
 import './App.css';
 
 function AppContent() {
@@ -14,6 +16,8 @@ function AppContent() {
   const navigate = useNavigate();
   const userName = localStorage.getItem('username') || '';
 
+  console.log('AppContent rendered - User logged in:', !!userName, 'Username:', userName);
+
   const fetchMarkers = async () => {
     return new Promise(resolve => {
       setTimeout(() => {
@@ -22,20 +26,28 @@ function AppContent() {
           name: `Point ${i + 1}`,
           coordinates: [114.255 + (Math.random() * 0.02 - 0.01), 22.77 + (Math.random() * 0.02 - 0.01)],
         }));
+        console.log('Fetched new markers:', newMarkers.length);
         resolve(newMarkers);
       }, 5000);
     });
   };
 
   useEffect(() => {
+    console.log('Setting up marker update interval');
     const updateMarkers = async () => {
+      console.log('Updating markers...');
       const newMarkers = await fetchMarkers();
       setMarkers(newMarkers);
     };
     updateMarkers();
     const intervalId = setInterval(updateMarkers, 10000);
-    return () => clearInterval(intervalId);
+    return () => {
+      console.log('Clearing marker interval');
+      clearInterval(intervalId);
+    };
   }, []);
+
+  // ... rest of the component remains the same
 
   const addMarker = (marker) => {
     setMarkers(prev => [
@@ -131,7 +143,8 @@ function App() {
           <Route path="/" element={<AppContent />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="*" element={<div>404 Not Found</div>} />
+          <Route path="/password-reset-confirm/:uid/:token" element={<PasswordResetConfirm />} />
+          <Route path="/password-reset-confirm/NA/:token" element={<PasswordResetConfirm />} /> <Route path="*" element={<div>404 Not Found</div>} />
         </Routes>
       </BrowserRouter>
     </GoogleOAuthProvider>

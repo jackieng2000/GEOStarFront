@@ -26,7 +26,7 @@ function Page() {
          </div>
          <div className="page-image">
             <div><img src={pic5} alt="taimoshan"/><Link to='taimoshan'>大帽山 TaiMoShan</Link></div>
-         </div>
+         </div>d
          <div className="page-image">
             <div><img src={pic6} alt="paktamau"/><Link to='paktamau'>北潭凹 Pak Tam Au</Link></div>
          </div>

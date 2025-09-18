@@ -94,10 +94,11 @@ const Signup = () => {
       localStorage.setItem('refresh', res.data.refresh);
       localStorage.setItem('username', res.data.username);
       
+      console.log('Email signup successful, setting success state');
       setSuccess(true);
       setTimeout(() => {
         navigate('/');
-      }, 2000);
+      }, 4000);
       
     } catch (err) {
       const errorData = err.response?.data;
@@ -122,14 +123,19 @@ const Signup = () => {
       try {
         const res = await axios.post('/api/auth/google/', {
           code: codeResponse.code,
-          redirect_uri: window.location.origin + '/signup',
+          redirect_uri: 'http://localhost:5173/geo_pages1/login',
         });
         
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('refresh', res.data.refresh);
         localStorage.setItem('username', res.data.username);
+        localStorage.setItem('signup_success', 'true');
         
-        navigate('/');
+        console.log('Google signup successful, setting success state');
+        setSuccess(true);
+        setTimeout(() => {
+          navigate('/geo_pages1/login');
+        }, 4000);
       } catch (err) {
         setError(err.response?.data?.non_field_errors?.[0] || 'Google signup failed');
         console.error('Google signup error:', err.response?.data || err.message);
@@ -171,10 +177,10 @@ const Signup = () => {
       const verifier = generateCodeVerifier();
       const challenge = await generateCodeChallenge(verifier);
       localStorage.setItem('github_verifier', verifier);
-      
+
       const params = new URLSearchParams({
-        client_id: GITHUB_CLIENT_ID,
-        redirect_uri: `${window.location.origin}/signup`,
+        client_id: GITHUB_CLIENT_ID,  
+        redirect_uri: 'http://localhost:5173/geo_pages1/login',
         scope: 'user:email',
         response_type: 'code',
         code_challenge: challenge,
@@ -194,14 +200,19 @@ const Signup = () => {
       const backendRes = await axios.post('/api/auth/github/', {
         code,
         code_verifier: verifier,
-        redirect_uri: `${window.location.origin}/signup`,
+        redirect_uri: 'http://localhost:5173/geo_pages1/login',
       });
       
       localStorage.setItem('token', backendRes.data.token);
       localStorage.setItem('refresh', backendRes.data.refresh);
       localStorage.setItem('username', backendRes.data.username);
+      localStorage.setItem('signup_success', 'true');
       
-      navigate('/');
+      console.log('GitHub signup successful, setting success state');
+      setSuccess(true);
+      setTimeout(() => {
+        navigate('/geo_pages1/login');
+      }, 4000);
     } catch (err) {
       setError('GitHub signup failed. Please try again.');
       console.error('GitHub token exchange error:', err.response?.data || err.message);
@@ -209,6 +220,7 @@ const Signup = () => {
   };
 
   useEffect(() => {
+    console.log('useEffect triggered, checking for GitHub OAuth code');
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const error = params.get('error');
@@ -222,6 +234,7 @@ const Signup = () => {
     }
     
     if (code) {
+      console.log('GitHub OAuth code received:', code);
       const verifier = localStorage.getItem('github_verifier');
       if (verifier) {
         exchangeCodeForToken(code, verifier);
@@ -236,6 +249,7 @@ const Signup = () => {
   }, []);
 
   if (success) {
+    console.log('Rendering success message');
     return (
       <div className="container mt-5">
         <div className="row justify-content-center">
@@ -243,8 +257,8 @@ const Signup = () => {
             <div className="card">
               <div className="card-body text-center">
                 <div className="alert alert-success">
-                  <h4>Account Created Successfully!</h4>
-                  <p>Redirecting to homepage...</p>
+                  <h4>Your registration is successful!</h4>
+                  <p>Redirecting to login page...</p>
                 </div>
               </div>
             </div>
